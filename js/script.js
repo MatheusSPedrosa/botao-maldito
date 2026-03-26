@@ -413,25 +413,26 @@ btn.addEventListener('click', (e) => {
     btn.style.opacity = '0';
     btn.style.pointerEvents = 'none';
 
-    const continuar = () => {
-      anuncioRound(jogo.nivel + 1, () => {
-        teleportar();
-        btn.style.opacity = '';
-        btn.style.pointerEvents = '';
-        if (nivelAtual().shape === 'boss') {
-          const bossBar = document.getElementById('boss-hpbar');
-          if (bossBar) bossBar.classList.add('visivel');
-          document.body.classList.add('boss-ativo');
-          agendarBossEmoji();
-        }
-      });
+    const retomar = (up) => {
+      teleportar();
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+      if (up) aplicarUpgrade(up.tipo, up.dur);
+      if (nivelAtual().shape === 'boss') {
+        const bossBar = document.getElementById('boss-hpbar');
+        if (bossBar) bossBar.classList.add('visivel');
+        document.body.classList.add('boss-ativo');
+        agendarBossEmoji();
+      }
     };
 
-    if (jogo.nivel >= 2) {
-      mostrarSelecaoUpgrade((up) => { aplicarUpgrade(up.tipo, up.dur); continuar(); });
-    } else {
-      continuar();
-    }
+    anuncioRound(jogo.nivel + 1, () => {
+      if (jogo.nivel >= 2) {
+        mostrarSelecaoUpgrade((up) => retomar(up));
+      } else {
+        retomar(null);
+      }
+    });
   }, 400);
 });
 
