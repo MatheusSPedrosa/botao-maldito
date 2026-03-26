@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bem-vindo — Portal do Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="logo">Portal<span>Cliente</span></div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="servicos.html" id="link-servicos">Serviços</a></li>
+        <li><a href="suporte.html">Suporte</a></li>
+      </ul>
+    </nav>
+    <button id="btn-continuar" class="nav-cta estatico">Entrar na conta</button>
+  </header>
+
+  <div class="game-hud">
+    <span id="hud-nivel" style="display:none">1/5</span>
+    <div class="hud-item">
+      <span class="hud-label">Tentativas</span>
+      <span class="hud-val" id="hud-tentativas">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Tempo</span>
+      <span class="hud-val" id="hud-timer">00:00</span>
+    </div>
+  </div>
+
+  <section class="hero-section">
+    <div class="hero-inner">
+      <div class="badge">✨ Novo acesso disponível</div>
+      <h1>Bem-vindo ao<br>Portal do Cliente</h1>
+      <div class="divider"></div>
+      <p class="hero-desc">
+        Gerencie seus pedidos, faturas e dados cadastrais em um só lugar.
+        Acesso rápido, seguro e disponível 24 horas por dia.
+      </p>
+      <div class="stats-strip">
+        <div class="stat-item">
+          <strong id="stat-usuarios"></strong>
+          <span>usuários ativos</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <strong>99.8%</strong>
+          <span>de uptime</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <strong>4.9 ★</strong>
+          <span>avaliação média</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards-section">
+    <div class="cards-inner">
+      <div class="features">
+        <div class="feature-card feature-nav" id="card-servicos">
+          <div class="feature-icon-wrap" style="--icon-color:#eff6ff; --icon-border:#bfdbfe;">⚡</div>
+          <div class="feature-title">Serviços</div>
+          <div class="feature-desc">Acesse nossa central de soluções e suporte especializado.</div>
+          <div class="feature-arrow">→</div>
+        </div>
+        <div class="feature-card feature-nav">
+          <div class="feature-icon-wrap" style="--icon-color:#f0fdf4; --icon-border:#bbf7d0;">💬</div>
+          <div class="feature-title">Suporte</div>
+          <div class="feature-desc">Fale com nossa equipe de atendimento ao cliente.</div>
+          <div class="feature-arrow">→</div>
+        </div>
+        <div class="feature-card feature-nav" id="card-conta">
+          <div class="feature-icon-wrap" style="--icon-color:#f5f3ff; --icon-border:#ddd6fe;">👤</div>
+          <div class="feature-title">Minha Conta</div>
+          <div class="feature-desc">Acesse seus dados, histórico e preferências de conta.</div>
+          <div class="feature-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="porque-section">
+    <div class="porque-inner">
+      <div class="section-label">Nossa plataforma</div>
+      <h2 class="section-title">Por que escolher o Portal do Cliente?</h2>
+      <p class="section-desc">Desenvolvido para simplificar a sua experiência com nossa empresa.</p>
+      <div class="porque-grid">
+        <div class="porque-item">
+          <div class="porque-icon">🔐</div>
+          <h3>Segurança total</h3>
+          <p>Criptografia de ponta a ponta em todos os seus dados e transações.</p>
+        </div>
+        <div class="porque-item">
+          <div class="porque-icon">⚡</div>
+          <h3>Acesso instantâneo</h3>
+          <p>Suas informações disponíveis em menos de 1 segundo, a qualquer hora.</p>
+        </div>
+        <div class="porque-item">
+          <div class="porque-icon">📊</div>
+          <h3>Relatórios completos</h3>
+          <p>Histórico detalhado de todas as suas transações e pedidos.</p>
+        </div>
+        <div class="porque-item">
+          <div class="porque-icon">🔔</div>
+          <h3>Notificações em tempo real</h3>
+          <p>Fique por dentro de cada atualização no status dos seus pedidos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="social-proof-section">
+    <div class="social-inner">
+      <span class="social-label">Confiado por empresas como</span>
+      <div class="logos-strip" id="logos-strip"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo footer-logo">Portal<span>Cliente</span></div>
+          <p>A plataforma mais completa para gerenciamento de clientes.</p>
+        </div>
+        <div class="footer-links-group">
+          <div class="footer-col">
+            <h4>Produto</h4>
+            <a href="index.html">Início</a>
+            <a href="servicos.html">Serviços</a>
+            <a href="suporte.html">Suporte</a>
+          </div>
+          <div class="footer-col">
+            <h4>Empresa</h4>
+            <span>Suporte</span>
+            <span>Sobre nós</span>
+            <span>Privacidade</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 PortalCliente. Todos os direitos reservados.</span>
+        <span>Feito por Matheus Pedrosa</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="mk-overlay" id="mk-overlay">
+    <div class="mk-round">ROUND</div>
+    <div class="mk-numero" id="mk-numero">II</div>
+    <div class="mk-linha"></div>
+    <div class="mk-fight">FIGHT!</div>
+  </div>
+
+  <div class="upgrade-select-overlay" id="upgrade-select-overlay">
+    <div class="upgrade-select-box">
+      <div class="usp-titulo">⚡ Escolha seu Poder</div>
+      <div class="usp-sub">Selecione um upgrade para o próximo round</div>
+      <div class="upgrade-select-grid" id="upgrade-select-grid"></div>
+    </div>
+  </div>
+
+  <div class="upgrade-ativo-banner" id="upgrade-banner">
+    <span class="upgrade-banner-nome"></span>
+    <div class="upgrade-barra"><div class="upgrade-barra-fill" style="width:100%"></div></div>
+  </div>
+
+  <div class="boss-hpbar" id="boss-hpbar">
+    <span class="boss-hpbar-nome">👹 CHEFE FINAL</span>
+    <div class="boss-hpbar-track">
+      <div class="boss-hpbar-fill" id="boss-hpbar-fill"></div>
+    </div>
+    <div class="boss-coracoes">
+      <span class="boss-coracao" id="boss-hp-1">❤️</span>
+      <span class="boss-coracao" id="boss-hp-2">❤️</span>
+      <span class="boss-coracao" id="boss-hp-3">❤️</span>
+    </div>
+  </div>
+
+  <div class="tela-vitoria" id="tela-vitoria">
+    <div class="resultado-card">
+      <span class="vitoria-emoji">🎉</span>
+      <div class="vitoria-titulo">Conseguiu!</div>
+      <div class="vitoria-subtitulo">Você finalmente clicou no botão.<br>Aqui estão suas estatísticas:</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Tempo</div>
+          <div class="stat-val" id="res-tempo">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tentativas perdidas</div>
+          <div class="stat-val" id="res-tentativas">—</div>
+        </div>
+      </div>
+      <button id="btn-restart">Jogar Novamente</button>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

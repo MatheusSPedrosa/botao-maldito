@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Conta — Portal do Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .conta-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+      position: relative;
+    }
+
+    .conta-header-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      margin-bottom: 36px;
+    }
+
+    .conta-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ddd6fe, #c4b5fd);
+      border: 3px solid #ede9fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      filter: grayscale(1);
+      opacity: 0.6;
+    }
+
+    .conta-nome-bloco h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--titulo);
+      margin: 0 0 4px;
+    }
+
+    .conta-nome-bloco p {
+      font-size: 0.85rem;
+      color: var(--cinza-texto);
+      margin: 0;
+    }
+
+    .conta-badge-suspensa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    /* banner de bloqueio */
+    .conta-bloqueio-banner {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #dc2626;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 32px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .bloqueio-icone {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bloqueio-titulo {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 5px;
+    }
+
+    .bloqueio-desc {
+      font-size: 0.82rem;
+      color: #b91c1c;
+      line-height: 1.6;
+    }
+
+    .bloqueio-ticket {
+      font-size: 0.72rem;
+      color: #dc2626;
+      margin-top: 8px;
+      font-family: monospace;
+      background: #fee2e2;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* seções da conta */
+    .conta-secao {
+      background: #fff;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .conta-secao::after {
+      content: '🔒 Bloqueado';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #94a3b8;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    .conta-secao-titulo {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cinza-texto);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 18px;
+    }
+
+    .campo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .campo-grid.full { grid-template-columns: 1fr; }
+
+    .campo-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cinza-texto);
+      margin-bottom: 6px;
+    }
+
+    .campo-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: #94a3b8;
+      background: #f8fafc;
+      pointer-events: none;
+      box-sizing: border-box;
+    }
+
+    .campo-input.redacted {
+      color: transparent;
+      text-shadow: 0 0 8px #94a3b8;
+      user-select: none;
+    }
+
+    .btn-conta {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: 1px solid var(--cinza-borda);
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-conta-danger {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #fca5a5;
+    }
+
+    .conta-acoes {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    /* plano */
+    .plano-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--cinza-borda);
+    }
+    .plano-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .plano-nome {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--titulo);
+      opacity: 0.5;
+    }
+
+    .plano-val {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    /* log de atividade */
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .log-item:last-child { border-bottom: none; }
+
+    .log-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .log-dot.vermelho { background: #fca5a5; }
+
+    .log-texto {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    .log-tempo {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="logo">Portal<span>Cliente</span></div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="servicos.html">Serviços</a></li>
+        <li><a href="suporte.html">Suporte</a></li>
+      </ul>
+    </nav>
+    <a href="index.html" class="nav-cta">Entrar na conta</a>
+  </header>
+
+  <div class="game-hud" id="hud">
+    <div class="hud-item">
+      <span class="hud-label">Nível</span>
+      <span class="hud-val" id="hud-nivel">1/5</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Tentativas</span>
+      <span class="hud-val" id="hud-tentativas">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Tempo</span>
+      <span class="hud-val hud-pausado" id="hud-timer">00:00 ⏸</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="conta-wrap">
+
+      <!-- cabeçalho do perfil -->
+      <div class="conta-header-row">
+        <div class="conta-avatar">👤</div>
+        <div class="conta-nome-bloco">
+          <h2>Matheus Pedrosa</h2>
+          <p>m.pedrosa@email.com.br &nbsp;·&nbsp; Cliente desde jan/2023</p>
+          <div class="conta-badge-suspensa">🔴 Conta suspensa temporariamente</div>
+        </div>
+      </div>
+
+      <!-- banner de bloqueio -->
+      <div class="conta-bloqueio-banner">
+        <div class="bloqueio-icone">🚨</div>
+        <div>
+          <div class="bloqueio-titulo">Acesso à conta bloqueado por medida de segurança</div>
+          <div class="bloqueio-desc">
+            Nosso sistema de proteção detectou comportamento anômalo associado ao botão de acesso rápido vinculado a esta conta.
+            Por precaução, todas as funcionalidades de edição foram suspensas até a conclusão da investigação.
+            Você pode visualizar suas informações, mas não é possível realizar alterações.
+          </div>
+          <div class="bloqueio-ticket">Protocolo: INC-2024-0314-BTN &nbsp;·&nbsp; Status: Em investigação</div>
+        </div>
+      </div>
+
+      <!-- dados pessoais -->
+      <div class="conta-secao">
+        <div class="conta-secao-titulo">Dados Pessoais</div>
+        <div class="campo-grid">
+          <div>
+            <div class="campo-label">Nome completo</div>
+            <input class="campo-input" type="text" value="Matheus Pedrosa" disabled />
+          </div>
+          <div>
+            <div class="campo-label">CPF</div>
+            <input class="campo-input redacted" type="text" value="•••.•••.•••-••" disabled />
+          </div>
+          <div>
+            <div class="campo-label">E-mail</div>
+            <input class="campo-input" type="text" value="m.pedrosa@email.com.br" disabled />
+          </div>
+          <div>
+            <div class="campo-label">Telefone</div>
+            <input class="campo-input redacted" type="text" value="(••) •••••-••••" disabled />
+          </div>
+        </div>
+        <div class="conta-acoes">
+          <button class="btn-conta">Salvar alterações</button>
+          <button class="btn-conta">Alterar senha</button>
+        </div>
+      </div>
+
+      <!-- plano -->
+      <div class="conta-secao">
+        <div class="conta-secao-titulo">Plano e Assinatura</div>
+        <div class="plano-row">
+          <span class="plano-nome">Plano atual</span>
+          <span class="plano-val">Pro Anual — R$ 49,90/mês</span>
+        </div>
+        <div class="plano-row">
+          <span class="plano-nome">Próxima cobrança</span>
+          <span class="plano-val">—</span>
+        </div>
+        <div class="plano-row">
+          <span class="plano-nome">Método de pagamento</span>
+          <span class="plano-val">•••• •••• •••• 4821</span>
+        </div>
+        <div class="conta-acoes">
+          <button class="btn-conta">Gerenciar plano</button>
+          <button class="btn-conta btn-conta-danger">Cancelar assinatura</button>
+        </div>
+      </div>
+
+      <!-- log de atividade -->
+      <div class="conta-secao">
+        <div class="conta-secao-titulo">Atividade recente</div>
+        <div class="log-item">
+          <div class="log-dot vermelho"></div>
+          <div>
+            <div class="log-texto">Conta suspensa pelo sistema de segurança automático</div>
+            <div class="log-tempo">Há 2 horas · Sistema</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-dot vermelho"></div>
+          <div>
+            <div class="log-texto">Comportamento anômalo detectado — botão de acesso não responde a comandos padrão</div>
+            <div class="log-tempo">Há 2 horas · Sistema</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-dot"></div>
+          <div>
+            <div class="log-texto">Login realizado com sucesso</div>
+            <div class="log-tempo">Há 3 horas · Chrome · Windows 11</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-dot"></div>
+          <div>
+            <div class="log-texto">Fatura paga</div>
+            <div class="log-tempo">Sistema</div>
+          </div>
+        </div>
+        <div class="log-item">
+          <div class="log-dot"></div>
+          <div>
+            <div class="log-texto">Dados cadastrais atualizados</div>
+            <div class="log-tempo">Há 2 meses · Você</div>
+          </div>
+        </div>
+      </div>
+
+      <a href="index.html" class="btn-voltar">← Voltar ao portal 👀</a>
+
+    </div>
+  </main>
+
+  <button id="btn-espia" class="btn-espia">👀</button>
+  <script src="js/espia.js"></script>
+  <script>
+    const raw = sessionStorage.getItem('jogoEstado');
+    if (raw) {
+      const estado = JSON.parse(raw);
+      const corHud = ['#4ade80', '#fbbf24', '#f87171', '#c084fc', '#dc2626'];
+      const nivelIdx = estado.nivel || 0;
+      const hudNivel = document.getElementById('hud-nivel');
+      const hudTent  = document.getElementById('hud-tentativas');
+      const hudTimer = document.getElementById('hud-timer');
+      const s = Math.floor((estado.tempoMs || 0) / 1000);
+      hudTimer.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' ⏸';
+      hudTent.textContent  = estado.tentativas || 0;
+      hudNivel.textContent = (nivelIdx + 1) + '/5';
+      hudNivel.style.color = corHud[nivelIdx] || '#fff';
+      if (nivelIdx > 0) document.body.classList.add('game-active');
+    }
+  </script>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo footer-logo">Portal<span>Cliente</span></div>
+          <p>A plataforma mais completa para gerenciamento de clientes.</p>
+        </div>
+        <div class="footer-links-group">
+          <div class="footer-col">
+            <h4>Produto</h4>
+            <a href="index.html">Início</a>
+            <a href="servicos.html">Serviços</a>
+            <a href="suporte.html">Suporte</a>
+          </div>
+          <div class="footer-col">
+            <h4>Empresa</h4>
+            <span>Suporte</span>
+            <span>Sobre nós</span>
+            <span>Privacidade</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 PortalCliente. Todos os direitos reservados.</span>
+        <span>Feito por Matheus Pedrosa</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

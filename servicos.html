@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serviços — Portal do Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="logo">Portal<span>Cliente</span></div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="servicos.html">Serviços</a></li>
+        <li><a href="suporte.html">Suporte</a></li>
+      </ul>
+    </nav>
+    <a href="index.html" class="nav-cta">Entrar na conta</a>
+  </header>
+
+  <!-- HUD com timer pausado -->
+  <div class="game-hud" id="hud">
+    <div class="hud-item">
+      <span class="hud-label">Nível</span>
+      <span class="hud-val" id="hud-nivel">1/3</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Tentativas</span>
+      <span class="hud-val" id="hud-tentativas">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Tempo</span>
+      <span class="hud-val hud-pausado" id="hud-timer">00:00 ⏸</span>
+    </div>
+  </div>
+
+  <main class="page-content">
+    <div class="badge">⚡ Central de soluções</div>
+    <h2 class="upgrades-titulo">Nossos Serviços</h2>
+    <p class="upgrades-sub">Bem-vindo à central de soluções do Portal do Cliente. Aqui você encontra todos os recursos disponíveis para gerenciar sua conta — exceto, temporariamente, aquele botão específico.</p>
+
+    <div class="upgrades-grid">
+
+      <div class="upgrade-card usado">
+        <span class="upgrade-icon">📦</span>
+        <div class="upgrade-nome">Gestão de Pedidos</div>
+        <div class="upgrade-desc">Acompanhe e gerencie todos os seus pedidos em tempo real.</div>
+        <span class="upgrade-duracao">Indisponível</span>
+      </div>
+
+      <div class="upgrade-card usado">
+        <span class="upgrade-icon">💳</span>
+        <div class="upgrade-nome">Faturas e Pagamentos</div>
+        <div class="upgrade-desc">Visualize e pague suas faturas com segurança e praticidade.</div>
+        <span class="upgrade-duracao">Indisponível</span>
+      </div>
+
+      <div class="upgrade-card usado">
+        <span class="upgrade-icon">👤</span>
+        <div class="upgrade-nome">Dados Cadastrais</div>
+        <div class="upgrade-desc">Atualize suas informações pessoais e preferências de conta.</div>
+        <span class="upgrade-duracao">Indisponível</span>
+      </div>
+
+      <div class="upgrade-card usado">
+        <span class="upgrade-icon">📊</span>
+        <div class="upgrade-nome">Relatórios</div>
+        <div class="upgrade-desc">Acesse histórico completo de transações e relatórios detalhados.</div>
+        <span class="upgrade-duracao">Indisponível</span>
+      </div>
+
+    </div>
+
+    <div style="margin-top: 28px; padding: 16px 20px; background: #fef2f2; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; border-radius: 10px; font-size: 0.88rem; color: #991b1b; line-height: 1.6;">
+      <strong style="display:block; margin-bottom:4px;">⚠️ Serviços temporariamente suspensos</strong>
+      Todos os serviços estão indisponíveis devido ao Incidente #2024-0314-BTN. Nossa equipe está ocupada tentando clicar em um botão. Agradecemos a compreensão.
+    </div>
+
+    <a href="index.html" class="btn-voltar">← Voltar ao portal 👀</a>
+
+  </main>
+
+  <button id="btn-espia" class="btn-espia">👀</button>
+
+  <script src="js/espia.js"></script>
+  <script>
+    const raw = sessionStorage.getItem('jogoEstado');
+    if (raw) {
+      const estado = JSON.parse(raw);
+      const corHud = ['#4ade80', '#fbbf24', '#f87171', '#c084fc', '#dc2626'];
+      const nivelIdx = estado.nivel || 0;
+      const hudNivel = document.getElementById('hud-nivel');
+      const hudTent  = document.getElementById('hud-tentativas');
+      const hudTimer = document.getElementById('hud-timer');
+      const s = Math.floor((estado.tempoMs || 0) / 1000);
+      hudTimer.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' ⏸';
+      hudTent.textContent  = estado.tentativas || 0;
+      hudNivel.textContent = (nivelIdx + 1) + '/5';
+      hudNivel.style.color = corHud[nivelIdx] || '#fff';
+      if (nivelIdx > 0) document.body.classList.add('game-active');
+    }
+  </script>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo footer-logo">Portal<span>Cliente</span></div>
+          <p>A plataforma mais completa para gerenciamento de clientes.</p>
+        </div>
+        <div class="footer-links-group">
+          <div class="footer-col">
+            <h4>Produto</h4>
+            <a href="index.html">Início</a>
+            <a href="servicos.html">Serviços</a>
+            <a href="suporte.html">Suporte</a>
+          </div>
+          <div class="footer-col">
+            <h4>Empresa</h4>
+            <span>Suporte</span>
+            <span>Sobre nós</span>
+            <span>Privacidade</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 PortalCliente. Todos os direitos reservados.</span>
+        <span>Feito por Matheus Pedrosa</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suporte — Portal do Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .suporte-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    .aviso-faixa {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #dc2626;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .aviso-faixa-icone {
+      font-size: 1.3rem;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .aviso-faixa-texto {
+      font-size: 0.9rem;
+      color: #991b1b;
+      line-height: 1.6;
+    }
+
+    .aviso-faixa-texto strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .lore-card {
+      background: #fff;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 14px;
+      padding: 36px 40px;
+      margin-bottom: 28px;
+    }
+
+    .lore-titulo {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--texto-suave);
+      margin-bottom: 16px;
+    }
+
+    .lore-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--cinza-borda);
+      padding-bottom: 16px;
+    }
+
+    .lore-id {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--texto-suave);
+      background: var(--cinza-bg);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .lore-data {
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+    }
+
+    .lore-nome {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--texto);
+    }
+
+    .lore-body p {
+      font-size: 0.92rem;
+      color: var(--texto-suave);
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+
+    .lore-body p:last-child { margin-bottom: 0; }
+
+    .lore-body strong { color: var(--texto); }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .status-item {
+      background: var(--cinza-bg);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .status-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--texto-suave);
+      margin-bottom: 4px;
+    }
+
+    .status-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    .status-val.vermelho { color: #dc2626; }
+    .status-val.amarelo  { color: #d97706; }
+
+    .btn-voltar {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 28px;
+      background: var(--azul);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-voltar:hover {
+      background: var(--azul-dark);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 600px) {
+      .lore-card { padding: 24px 20px; }
+      .status-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="logo">Portal<span>Cliente</span></div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="servicos.html">Serviços</a></li>
+        <li><a href="suporte.html">Suporte</a></li>
+      </ul>
+    </nav>
+    <a href="index.html" class="nav-cta">Entrar na conta</a>
+  </header>
+
+  <main class="suporte-wrap">
+
+    <div class="badge">💬 Central de atendimento</div>
+    <h1 style="margin-bottom: 12px;">Suporte ao Cliente</h1>
+    <p class="hero-desc" style="margin-bottom: 36px;">
+      Nossa equipe está aqui para resolver qualquer problema que você enfrente no portal —
+      exceto, no momento, aquele problema específico com o botão.
+    </p>
+
+    <div class="aviso-faixa">
+      <span class="aviso-faixa-icone">🚨</span>
+      <div class="aviso-faixa-texto">
+        <strong>Suporte temporariamente desativado</strong>
+        O atendimento ao cliente está suspenso por tempo indeterminado em decorrência do
+        Incidente #2024-0314-BTN. Nossa equipe está impossibilitada de operar normalmente.
+        Lamentamos o inconveniente.
+      </div>
+    </div>
+
+    <div class="lore-card">
+      <div class="lore-titulo">Relatório de incidente</div>
+      <div class="lore-header">
+        <span class="lore-id">#2024-0314-BTN</span>
+        <span class="lore-data">14 mar. 2024 — 14h32</span>
+        <span class="lore-nome">O Botão Renegado</span>
+      </div>
+      <div class="lore-body">
+        <p>
+          Em 14 de março de 2024, às 14h32, o botão "Continuar" do Portal do Cliente
+          <strong>desenvolveu consciência própria</strong> e se recusou categoricamente a ser clicado.
+          As causas do evento ainda são desconhecidas. A hipótese mais aceita internamente é que
+          o botão foi submetido a cliques em excesso durante testes de QA e desenvolveu
+          um trauma de interface.
+        </p>
+        <p>
+          Nossa equipe de TI foi acionada imediatamente. O técnico sênior,
+          após 47 minutos tentando capturar o elemento, registrou em seu relatório oficial:
+          <em>"O botão está deliberadamente me ignorando."</em>
+          Em seguida, solicitou transferência para o departamento financeiro.
+        </p>
+        <p>
+          A equipe de UX foi convocada para uma reunião de emergência. Após duas horas de
+          debate, chegaram à conclusão de que o problema era <strong>"fora do escopo do design"</strong>.
+          Um dos designers sugeriu deixar o botão onde ele quisesse ficar. A sugestão foi rejeitada.
+        </p>
+        <p>
+          O departamento de RH tentou mediar uma conversa com o botão via sticky note colada
+          no monitor. O botão fugiu para o canto inferior da tela e ficou lá por 20 minutos,
+          em posição que a equipe interpretou como <strong>"protesto silencioso"</strong>.
+        </p>
+        <p>
+          O suporte ao cliente foi desativado enquanto tentamos resolver a situação.
+          Qualquer pessoa que conseguir clicar no botão receberá nossos mais sinceros agradecimentos
+          e, possivelmente, uma oferta de emprego.
+        </p>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-item">
+          <div class="status-label">Status do suporte</div>
+          <div class="status-val vermelho">⛔ Desativado</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">Previsão de retorno</div>
+          <div class="status-val amarelo">⏳ Quando alguém clicar no botão</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">Técnicos disponíveis</div>
+          <div class="status-val vermelho">0 de 4</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">Status do botão</div>
+          <div class="status-val vermelho">🏃 Fujindo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulário de contato -->
+    <div class="lore-card" style="margin-top: 28px;">
+      <div class="lore-titulo">📬 Enviar mensagem</div>
+      <form id="form-contato" onsubmit="return false;" style="margin-top: 8px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--texto); margin-bottom:6px;">Nome completo</label>
+            <input type="text" placeholder="Seu nome" style="width:100%; padding:10px 14px; border:1px solid var(--cinza-borda); border-radius:8px; font-size:0.88rem; font-family:inherit; color:var(--texto); background:var(--cinza-bg); outline:none; box-sizing:border-box;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--texto); margin-bottom:6px;">E-mail</label>
+            <input type="email" placeholder="seu@email.com" style="width:100%; padding:10px 14px; border:1px solid var(--cinza-borda); border-radius:8px; font-size:0.88rem; font-family:inherit; color:var(--texto); background:var(--cinza-bg); outline:none; box-sizing:border-box;" />
+          </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--texto); margin-bottom:6px;">Assunto</label>
+          <select style="width:100%; padding:10px 14px; border:1px solid var(--cinza-borda); border-radius:8px; font-size:0.88rem; font-family:inherit; color:var(--texto); background:var(--cinza-bg); outline:none; box-sizing:border-box;">
+            <option value="">Selecione um assunto</option>
+            <option>Dúvida sobre minha conta</option>
+            <option>Problema com pagamento</option>
+            <option>Solicitação de cancelamento</option>
+            <option>Elogio à equipe</option>
+            <option>Reclamação sobre o botão que fica fugindo</option>
+            <option>Eu também não consigo clicar no botão</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--texto); margin-bottom:6px;">Mensagem</label>
+          <textarea placeholder="Descreva sua dúvida ou problema..." style="width:100%; padding:10px 14px; border:1px solid var(--cinza-borda); border-radius:8px; font-size:0.88rem; font-family:inherit; color:var(--texto); background:var(--cinza-bg); outline:none; resize:vertical; min-height:110px; box-sizing:border-box;"></textarea>
+        </div>
+        <div style="position:relative;">
+          <button type="submit" id="btn-enviar" style="padding:12px 28px; background:var(--azul); color:#fff; border:none; border-radius:8px; font-size:0.92rem; font-weight:700; cursor:pointer; transition:background 0.2s, left 0.12s ease-out; position:relative; letter-spacing:0.2px;">Enviar mensagem →</button>
+        </div>
+        <div id="form-aviso" style="margin-top:14px; font-size:0.78rem; color:#dc2626; min-height:18px; font-weight:500;"></div>
+      </form>
+    </div>
+
+    <a href="index.html" class="btn-voltar">← Voltar ao portal 👀</a>
+
+  </main>
+
+  <button id="btn-espia" class="btn-espia">👀</button>
+  <script src="js/espia.js"></script>
+  <script>
+    const avisos = [
+      'O botão de enviar também está com medo. Tente novamente.',
+      'Formulário recebido, mas o servidor fugiu antes de processar.',
+      'Erro 418: Sou um bule de chá. E também estou fugindo.',
+      'Sua mensagem foi enviada para o canto esquerdo da tela.',
+      'O botão claramente não quer ser clicado. Tente mais rápido.',
+      'Entregamos sua mensagem ao estagiário. Ele ficou com dó de enviar.',
+    ];
+    const btnEnviar = document.getElementById('btn-enviar');
+    const aviso = document.getElementById('form-aviso');
+    let tentativasEnvio = 0;
+
+    btnEnviar.addEventListener('mousemove', (e) => {
+      const rect = btnEnviar.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 30) return;
+      const fuga = 18 + Math.random() * 14;
+      const fx = dist < 1 ? (Math.random() - 0.5) : -dx / dist;
+      const wrap = btnEnviar.parentElement;
+      const maxLeft = wrap.offsetWidth - btnEnviar.offsetWidth;
+      const cur = btnEnviar.offsetLeft;
+      const nx = Math.max(0, Math.min(maxLeft, cur + fx * fuga));
+      btnEnviar.style.left = nx + 'px';
+    });
+
+    btnEnviar.addEventListener('click', () => {
+      tentativasEnvio++;
+      aviso.textContent = avisos[(tentativasEnvio - 1) % avisos.length];
+    });
+  </script>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="logo footer-logo">Portal<span>Cliente</span></div>
+          <p>A plataforma mais completa para gerenciamento de clientes.</p>
+        </div>
+        <div class="footer-links-group">
+          <div class="footer-col">
+            <h4>Produto</h4>
+            <a href="index.html">Início</a>
+            <a href="servicos.html">Serviços</a>
+            <a href="suporte.html">Suporte</a>
+          </div>
+          <div class="footer-col">
+            <h4>Empresa</h4>
+            <span>Suporte</span>
+            <span>Sobre nós</span>
+            <span>Privacidade</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 PortalCliente. Todos os direitos reservados.</span>
+        <span>Feito por Matheus Pedrosa</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
