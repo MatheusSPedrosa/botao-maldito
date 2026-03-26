@@ -1254,10 +1254,13 @@ body.modo-escuro .game-hud        { z-index: 600; }
   50%       { box-shadow: 0 0 50px rgba(255, 30, 30, 1.0), 0 4px 24px rgba(0,0,0,0.7); }
 }
 
-/* servicos desativados durante o boss */
+/* paineis desativados durante o boss */
 
 body.boss-ativo #link-servicos,
-body.boss-ativo #card-servicos {
+body.boss-ativo #link-suporte,
+body.boss-ativo #card-servicos,
+body.boss-ativo #card-suporte,
+body.boss-ativo #card-conta {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
@@ -1265,7 +1268,10 @@ body.boss-ativo #card-servicos {
 }
 
 body.boss-ativo #link-servicos::after,
-body.boss-ativo #card-servicos::after {
+body.boss-ativo #link-suporte::after,
+body.boss-ativo #card-servicos::after,
+body.boss-ativo #card-suporte::after,
+body.boss-ativo #card-conta::after {
   content: '⚠️ Desativado temporariamente';
   position: absolute;
   top: -10px;
@@ -1282,7 +1288,8 @@ body.boss-ativo #card-servicos::after {
   letter-spacing: 0.3px;
 }
 
-body.boss-ativo #link-servicos::after {
+body.boss-ativo #link-servicos::after,
+body.boss-ativo #link-suporte::after {
   top: 100%;
   margin-top: 4px;
 }
