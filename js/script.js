@@ -26,7 +26,9 @@ const niveis = [
   },
   {
     label: 'Chefe',
-    threshold: 110, vel: 200, velMax: 480,
+    threshold: 110,
+    velPorHp: [{ vel: 320, velMax: 520 }, { vel: 200, velMax: 340 }, { vel: 120, velMax: 220 }],
+    vel: 120, velMax: 220,
     transition: '0.09s', corHud: '#dc2626',
     shape: 'boss',
     padding: '14px 22px', fontSize: '2rem',
@@ -53,6 +55,7 @@ const resTempo   = document.getElementById('res-tempo');
 const resTent    = document.getElementById('res-tentativas');
 const mkOverlay  = document.getElementById('mk-overlay');
 const mkNumero   = document.getElementById('mk-numero');
+const mkFight    = document.getElementById('mk-fight');
 
 const jogo = {
   fase: 'idle',
@@ -207,6 +210,7 @@ const romanos = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 function anuncioRound(round, cb) {
   mkNumero.textContent = romanos[round];
+  if (mkFight) mkFight.textContent = round === 5 ? 'FINAL BOSS!' : 'FIGHT!';
   mkOverlay.classList.remove('saindo');
   mkOverlay.classList.add('entrando');
   mkOverlay.style.pointerEvents = 'all';
@@ -288,7 +292,8 @@ document.addEventListener('mousemove', (e) => {
   const dist = Math.sqrt(dx * dx + dy * dy);
 
   const n = nivelAtual();
-  let vel       = Math.min(n.vel + Math.floor(jogo.tentativasNivel / 5) * 15, n.velMax);
+  const velBase = n.velPorHp ? n.velPorHp[3 - jogo.bossHp] || n.velPorHp[0] : n;
+  let vel       = Math.min(velBase.vel + Math.floor(jogo.tentativasNivel / 5) * 15, velBase.velMax);
   let threshold = n.threshold;
 
   if (dist >= threshold) {
