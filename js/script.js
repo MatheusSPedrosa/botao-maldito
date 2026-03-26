@@ -26,7 +26,7 @@ const niveis = [
   },
   {
     label: 'Chefe',
-    threshold: 110, vel: 300, velMax: 750,
+    threshold: 110, vel: 200, velMax: 480,
     transition: '0.09s', corHud: '#dc2626',
     shape: 'boss',
     padding: '14px 22px', fontSize: '2rem',
