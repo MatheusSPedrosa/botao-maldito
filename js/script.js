@@ -28,7 +28,7 @@ const niveis = [
     threshold: 90, vel: 78, velMax: 155,
     transition: '0.15s', corHud: '#a78bfa',
     padding: '15px 38px', fontSize: '1.05rem',
-    teleporteMs: 800,
+    teleporteMs: 480,
   },
   {
     label: 'Chefe', mode: 'boss',
@@ -290,11 +290,35 @@ function encerrarClones() {
 }
 
 // Round IV — Teleporte
+let teleporteDirX    = 1.5;
+let teleporteDirY    = 1.0;
+let teleporteDriftId = null;
+
+function driftTeleporte() {
+  if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'teleporte') return;
+  const bw = btn.offsetWidth || 150, bh = btn.offsetHeight || 48;
+  const maxX = window.innerWidth  - bw - 8;
+  const maxY = window.innerHeight - bh - 8;
+  jogo.btnX += teleporteDirX;
+  jogo.btnY += teleporteDirY;
+  if (jogo.btnX >= maxX) { jogo.btnX = maxX; teleporteDirX = -Math.abs(teleporteDirX); }
+  if (jogo.btnX <= 8)    { jogo.btnX = 8;    teleporteDirX =  Math.abs(teleporteDirX); }
+  if (jogo.btnY >= maxY) { jogo.btnY = maxY;  teleporteDirY = -Math.abs(teleporteDirY); }
+  if (jogo.btnY <= 8)    { jogo.btnY = 8;     teleporteDirY =  Math.abs(teleporteDirY); }
+  moverBtn();
+  teleporteDriftId = requestAnimationFrame(driftTeleporte);
+}
+
 function iniciarTeleporte() {
+  teleporteDirX = (Math.random() < 0.5 ? 1.5 : -1.5);
+  teleporteDirY = (Math.random() < 0.5 ? 1.0 : -1.0);
+  btn.style.transition = 'background 0.18s, transform 0.15s, box-shadow 0.18s, padding 0.35s, font-size 0.35s';
+  teleporteDriftId = requestAnimationFrame(driftTeleporte);
   function loop() {
     if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'teleporte') return;
     btn.classList.add('vai-teleportar');
     setTimeout(() => {
+      if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'teleporte') return;
       btn.classList.remove('vai-teleportar');
       teleportar();
     }, 200);
@@ -306,6 +330,8 @@ function iniciarTeleporte() {
 function encerrarTeleporte() {
   clearTimeout(jogo.teleporteTimer);
   jogo.teleporteTimer = null;
+  if (teleporteDriftId) cancelAnimationFrame(teleporteDriftId);
+  teleporteDriftId = null;
   btn.classList.remove('vai-teleportar');
 }
 
@@ -409,7 +435,7 @@ document.addEventListener('mousemove', (e) => {
   }
 
   const n = nivelAtual();
-  if (n.mode === 'boss' || n.mode === 'clones') return;
+  if (n.mode === 'boss' || n.mode === 'clones' || n.mode === 'teleporte') return;
 
   const bw = btn.offsetWidth, bh = btn.offsetHeight;
   const cx = jogo.btnX + bw / 2;
