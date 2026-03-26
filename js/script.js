@@ -1,48 +1,42 @@
 const niveis = [
   {
-    label: 'Início',
-    static: true,
+    label: 'Início', mode: 'static', static: true,
     threshold: 0, vel: 0, velMax: 0,
     transition: '0.30s', corHud: '#4ade80',
     padding: '20px 52px', fontSize: '1.25rem',
   },
   {
-    label: 'Fácil',
+    label: 'Fuga', mode: 'fuga',
     threshold: 65, vel: 65, velMax: 130,
     transition: '0.30s', corHud: '#4ade80',
     padding: '20px 52px', fontSize: '1.25rem',
   },
   {
-    label: 'Médio',
-    threshold: 90, vel: 120, velMax: 260,
-    transition: '0.20s', corHud: '#fbbf24',
+    label: 'Escuridão', mode: 'escuro',
+    threshold: 80, vel: 68, velMax: 130,
+    transition: '0.35s', corHud: '#60a5fa',
+    padding: '18px 44px', fontSize: '1.1rem',
+  },
+  {
+    label: 'Clones', mode: 'clones',
+    threshold: 90, vel: 110, velMax: 200,
+    transition: '0.20s', corHud: '#fb923c',
     padding: '15px 38px', fontSize: '1.05rem',
   },
   {
-    label: 'Bolinha',
-    threshold: 85, vel: 250, velMax: 350,
-    transition: '0.09s', corHud: '#c084fc',
-    shape: 'circle', shapeSize: 54,
+    label: 'Teleporte', mode: 'teleporte',
+    threshold: 90, vel: 78, velMax: 155,
+    transition: '0.15s', corHud: '#a78bfa',
+    padding: '15px 38px', fontSize: '1.05rem',
+    teleporteMs: 800,
   },
   {
-    label: 'Chefe',
-    threshold: 110,
-    velPorHp: [{ vel: 320, velMax: 520 }, { vel: 200, velMax: 340 }, { vel: 120, velMax: 220 }],
-    vel: 120, velMax: 220,
+    label: 'Chefe', mode: 'boss',
+    threshold: 0, vel: 0, velMax: 0,
     transition: '0.09s', corHud: '#dc2626',
-    shape: 'boss',
     padding: '14px 22px', fontSize: '2rem',
-    hp: 3,
+    hp: 10,
   },
-];
-
-const upgradePool = [
-  { tipo: 'lento',    icon: '🐌', nome: 'Câmera Lenta',   desc: 'Reduz a velocidade do botão em 80% por 4 segundos.',          dur: 4000 },
-  { tipo: 'congelar', icon: '❄️', nome: 'Congelar',        desc: 'Paralisa o botão completamente por 3 segundos.',             dur: 3000 },
-  { tipo: 'gigante',  icon: '🔍', nome: 'Botão Gigante',   desc: 'Aumenta o botão de tamanho por 6 segundos.',                 dur: 6000 },
-  { tipo: 'ima',      icon: '🧲', nome: 'Campo Magnético', desc: 'Botão só começa a fugir quando você estiver bem perto. 5s.', dur: 5000 },
-  { tipo: 'ancora',   icon: '📌', nome: 'Âncora',          desc: 'Confina o botão em uma área pequena por 5 segundos.',        dur: 5000 },
-  { tipo: 'tonto',    icon: '🌀', nome: 'Desorientado',    desc: 'Botão foge em direção aleatória por 3 segundos.',            dur: 3000 },
 ];
 
 const btn        = document.getElementById('btn-continuar');
@@ -56,6 +50,7 @@ const resTent    = document.getElementById('res-tentativas');
 const mkOverlay  = document.getElementById('mk-overlay');
 const mkNumero   = document.getElementById('mk-numero');
 const mkFight    = document.getElementById('mk-fight');
+const mkModo     = document.getElementById('mk-modo');
 
 const jogo = {
   fase: 'idle',
@@ -68,18 +63,13 @@ const jogo = {
   btnX: 0,
   btnY: 0,
   preso: 0,
-  upgrade: null,
-  upgradeExpira: 0,
-  upgradesUsados: [],
-  bossHp: 3,
+  bossHp: 10,
   bossEmojiInterval: null,
-  upgradeAncorX: 0,
-  upgradeAncorY: 0,
+  teleporteTimer: null,
+  clonesInterval: null,
 };
 
-function nivelAtual() {
-  return niveis[jogo.nivel];
-}
+function nivelAtual() { return niveis[jogo.nivel]; }
 
 function obstaculos() {
   const lista = [];
@@ -128,21 +118,18 @@ function teleportar() {
 }
 
 function textoBaseBtn() {
-  const { shape } = nivelAtual();
-  if (shape === 'boss')   return '👹';
-  if (shape === 'circle') return '●';
-  return 'Continuar →';
+  return nivelAtual().mode === 'boss' ? '👹' : 'Continuar →';
 }
 
 const bossEmojis = ['😈','💀','🔥','👿','😤','🤬','😡','🫣','😏','😎','👊','💥','🫦','🦷'];
 
 function agendarBossEmoji() {
   jogo.bossEmojiInterval = setTimeout(() => {
-    if (jogo.fase !== 'jogando' || nivelAtual().shape !== 'boss') return;
+    if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'boss') return;
     if (btn.textContent !== '😵') {
       btn.textContent = bossEmojis[Math.floor(Math.random() * bossEmojis.length)];
       setTimeout(() => {
-        if (jogo.fase === 'jogando' && nivelAtual().shape === 'boss' && btn.textContent !== '😵')
+        if (jogo.fase === 'jogando' && nivelAtual().mode === 'boss' && btn.textContent !== '😵')
           btn.textContent = '👹';
       }, 500);
     }
@@ -156,13 +143,10 @@ function pararBossEmojis() {
 }
 
 function atualizarBossHp() {
-  const fill     = document.getElementById('boss-hpbar-fill');
-  const coracoes = document.querySelectorAll('.boss-coracao');
-  if (fill) fill.style.width = (jogo.bossHp / 3 * 100) + '%';
-  coracoes.forEach((c, i) => {
-    c.textContent = i < jogo.bossHp ? '❤️' : '🖤';
-    c.classList.toggle('perdido', i >= jogo.bossHp);
-  });
+  const fill  = document.getElementById('boss-hpbar-fill');
+  const count = document.getElementById('boss-hp-count');
+  if (fill)  fill.style.width = (jogo.bossHp / 10 * 100) + '%';
+  if (count) count.textContent = '❤️ ' + jogo.bossHp + ' / 10';
 }
 
 function aplicarNivel() {
@@ -170,7 +154,7 @@ function aplicarNivel() {
   const bossBar = document.getElementById('boss-hpbar');
 
   if (btn.classList.contains('estatico')) {
-    hudNivel.textContent = (jogo.nivel + 1) + '/5';
+    hudNivel.textContent = jogo.nivel + '/5';
     hudNivel.style.color = n.corHud;
     return;
   }
@@ -179,38 +163,32 @@ function aplicarNivel() {
   btn.style.borderRadius = '8px';
   btn.classList.remove('boss');
 
-  if (n.shape === 'boss') {
+  if (n.mode === 'boss') {
     btn.style.padding  = n.padding;
     btn.style.fontSize = n.fontSize;
     btn.classList.add('boss');
     btn.textContent = '👹';
     jogo.bossHp = n.hp;
     atualizarBossHp();
-  } else if (n.shape === 'circle') {
-    btn.style.padding      = '0';
-    btn.style.width        = n.shapeSize + 'px';
-    btn.style.height       = n.shapeSize + 'px';
-    btn.style.borderRadius = '50%';
-    btn.style.overflow     = 'hidden';
-    btn.style.fontSize     = '0.7rem';
-    if (bossBar) bossBar.classList.remove('visivel');
   } else {
-    btn.style.padding  = n.padding;
-    btn.style.fontSize = n.fontSize;
+    btn.style.padding  = n.padding  || '18px 44px';
+    btn.style.fontSize = n.fontSize || '1rem';
     if (bossBar) bossBar.classList.remove('visivel');
   }
 
-  btn.style.transition = `left ${n.transition} ease-out, top ${n.transition} ease-out, background 0.18s, transform 0.15s, box-shadow 0.18s, padding 0.35s, font-size 0.35s, width 0.35s, height 0.35s, border-radius 0.35s`;
-  hudNivel.textContent = (jogo.nivel + 1) + '/5';
+  btn.style.transition = `left ${n.transition} ease-out, top ${n.transition} ease-out, background 0.18s, transform 0.15s, box-shadow 0.18s, padding 0.35s, font-size 0.35s`;
+  hudNivel.textContent = jogo.nivel + '/5';
   hudNivel.style.color = n.corHud;
 }
 
 let mkTimer = null;
-const romanos = ['', 'I', 'II', 'III', 'IV', 'V'];
+const romanos   = ['', 'I', 'II', 'III', 'IV', 'V'];
+const modoNomes = { escuro: '🌑 ESCURIDÃO', clones: '👥 CLONES', teleporte: '⚡ TELEPORTE' };
 
 function anuncioRound(round, cb) {
-  mkNumero.textContent = romanos[round];
+  mkNumero.textContent = romanos[round] || String(round);
   if (mkFight) mkFight.textContent = round === 5 ? 'FINAL BOSS!' : 'FIGHT!';
+  if (mkModo)  mkModo.textContent  = modoNomes[nivelAtual().mode] || '';
   mkOverlay.classList.remove('saindo');
   mkOverlay.classList.add('entrando');
   mkOverlay.style.pointerEvents = 'all';
@@ -228,37 +206,180 @@ function anuncioRound(round, cb) {
 }
 
 function atualizarTextoBtn(dist) {
-  const { shape } = nivelAtual();
-
-  if (shape === 'boss') return;
-
-  if (shape === 'circle') {
-    if (dist < 45) {
-      btn.classList.remove('assustado'); btn.classList.add('muito-assustado');
-      btn.textContent = '😱';
-    } else if (dist < 85) {
-      btn.classList.remove('muito-assustado'); btn.classList.add('assustado');
-      btn.textContent = '😨';
-    } else {
-      btn.classList.remove('assustado', 'muito-assustado');
-      btn.textContent = '●';
-    }
-    return;
-  }
-
+  if (nivelAtual().mode === 'boss') return;
   if (dist < 45) {
-    btn.classList.remove('assustado');
-    btn.classList.add('muito-assustado');
+    btn.classList.remove('assustado'); btn.classList.add('muito-assustado');
     btn.textContent = 'Socorro! 😱';
   } else if (dist < 90) {
-    btn.classList.remove('muito-assustado');
-    btn.classList.add('assustado');
+    btn.classList.remove('muito-assustado'); btn.classList.add('assustado');
     btn.textContent = 'Não me pega! 😨';
   } else {
     btn.classList.remove('assustado', 'muito-assustado');
     btn.textContent = 'Continuar →';
   }
 }
+
+// ── Modos de jogo ─────────────────────────────────────────────
+
+function iniciarModo() {
+  const { mode } = nivelAtual();
+  if (mode === 'escuro')    iniciarEscuridao();
+  if (mode === 'clones')    iniciarClones();
+  if (mode === 'teleporte') iniciarTeleporte();
+  if (mode === 'boss')      iniciarBoss();
+}
+
+function encerrarModo() {
+  encerrarEscuridao();
+  encerrarClones();
+  encerrarTeleporte();
+  encerrarBoss();
+}
+
+// Round II — Escuridão
+function iniciarEscuridao() { document.body.classList.add('modo-escuro'); }
+function encerrarEscuridao() {
+  document.body.classList.remove('modo-escuro');
+  const ov = document.getElementById('escuro-overlay');
+  if (ov) ov.style.background = 'radial-gradient(circle 120px at -200px -200px, transparent 100px, rgba(0,0,0,0.99) 135px)';
+}
+
+// Round III — Clones
+function iniciarClones() {
+  const container = document.getElementById('clones-container');
+  if (!container) return;
+  const bw = btn.offsetWidth || 160, bh = btn.offsetHeight || 48;
+  for (let i = 0; i < 22; i++) {
+    const c = document.createElement('button');
+    c.className = 'clone-btn';
+    c.textContent = 'Continuar →';
+    c.style.padding    = btn.style.padding;
+    c.style.fontSize   = btn.style.fontSize;
+    c.style.transition = btn.style.transition;
+    c.style.left = (8 + Math.random() * (window.innerWidth  - bw - 16)) + 'px';
+    c.style.top  = (8 + Math.random() * (window.innerHeight - bh - 16)) + 'px';
+    c.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (jogo.fase !== 'jogando') return;
+      jogo.tentativas++; jogo.tentativasNivel++;
+      hudTent.textContent = jogo.tentativas;
+      c.classList.add('clone-errado');
+      setTimeout(() => c.classList.remove('clone-errado'), 400);
+    });
+    container.appendChild(c);
+  }
+  jogo.clonesInterval = setInterval(() => {
+    container.querySelectorAll('.clone-btn').forEach(c => {
+      const bwc = c.offsetWidth || bw, bhc = c.offsetHeight || bh;
+      const nx = Math.max(8, Math.min(window.innerWidth  - bwc - 8, parseFloat(c.style.left) + (Math.random() - 0.5) * 60));
+      const ny = Math.max(8, Math.min(window.innerHeight - bhc - 8, parseFloat(c.style.top)  + (Math.random() - 0.5) * 40));
+      c.style.left = nx + 'px'; c.style.top = ny + 'px';
+    });
+    const bwb = btn.offsetWidth || bw, bhb = btn.offsetHeight || bh;
+    jogo.btnX = Math.max(8, Math.min(window.innerWidth  - bwb - 8, jogo.btnX + (Math.random() - 0.5) * 60));
+    jogo.btnY = Math.max(8, Math.min(window.innerHeight - bhb - 8, jogo.btnY + (Math.random() - 0.5) * 40));
+    moverBtn();
+  }, 2500);
+}
+
+function encerrarClones() {
+  const container = document.getElementById('clones-container');
+  if (container) container.innerHTML = '';
+  clearInterval(jogo.clonesInterval);
+  jogo.clonesInterval = null;
+}
+
+// Round IV — Teleporte
+function iniciarTeleporte() {
+  function loop() {
+    if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'teleporte') return;
+    btn.classList.add('vai-teleportar');
+    setTimeout(() => {
+      btn.classList.remove('vai-teleportar');
+      teleportar();
+    }, 200);
+    jogo.teleporteTimer = setTimeout(loop, nivelAtual().teleporteMs);
+  }
+  jogo.teleporteTimer = setTimeout(loop, nivelAtual().teleporteMs);
+}
+
+function encerrarTeleporte() {
+  clearTimeout(jogo.teleporteTimer);
+  jogo.teleporteTimer = null;
+  btn.classList.remove('vai-teleportar');
+}
+
+// Round V — Boss
+let bossPatrolDir  = 1;
+let bossPatrolRafId = null;
+let bossSpawnTimer  = null;
+
+function iniciarBoss() {
+  jogo.btnX = 8;
+  jogo.btnY = 70;
+  moverBtn();
+  bossPatrolDir = 1;
+  moverBossPatrulha();
+  bossSpawnTimer = setTimeout(spawnBtnFugaz, 1000);
+}
+
+function moverBossPatrulha() {
+  if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'boss') return;
+  const bw = btn.offsetWidth || 100;
+  const maxX = window.innerWidth - bw - 8;
+  jogo.btnX += bossPatrolDir * 3;
+  if (jogo.btnX >= maxX) { jogo.btnX = maxX; bossPatrolDir = -1; }
+  if (jogo.btnX <= 8)    { jogo.btnX = 8;    bossPatrolDir = 1;  }
+  moverBtn();
+  bossPatrolRafId = requestAnimationFrame(moverBossPatrulha);
+}
+
+function encerrarBoss() {
+  if (bossPatrolRafId) cancelAnimationFrame(bossPatrolRafId);
+  bossPatrolRafId = null;
+  clearTimeout(bossSpawnTimer);
+  bossSpawnTimer = null;
+  document.querySelectorAll('.btn-fugaz').forEach(b => b.remove());
+}
+
+function spawnBtnFugaz() {
+  if (jogo.fase !== 'jogando' || nivelAtual().mode !== 'boss') return;
+  const size = 56;
+  const b = document.createElement('button');
+  b.className = 'btn-fugaz';
+  b.textContent = '💥';
+  b.style.left = (20 + Math.random() * (window.innerWidth  - size - 40)) + 'px';
+  b.style.top  = (130 + Math.random() * (window.innerHeight - size - 180)) + 'px';
+  document.body.appendChild(b);
+  requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('visivel')));
+
+  let acertado = false;
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (acertado || jogo.fase !== 'jogando') return;
+    acertado = true;
+    b.classList.add('acertado');
+    jogo.bossHp--;
+    atualizarBossHp();
+    setTimeout(() => b.remove(), 300);
+    if (jogo.bossHp <= 0) {
+      encerrarBoss(); pararBossEmojis();
+      setTimeout(encerrar, 500);
+    }
+  });
+
+  const vida = 700 + Math.random() * 600;
+  setTimeout(() => {
+    if (!acertado) {
+      b.classList.remove('visivel');
+      setTimeout(() => b.remove(), 250);
+    }
+  }, vida);
+
+  bossSpawnTimer = setTimeout(spawnBtnFugaz, 350 + Math.random() * 450);
+}
+
+// ──────────────────────────────────────────────────────────────
 
 function iniciarJogo() {
   if (btn.classList.contains('estatico')) {
@@ -268,11 +389,9 @@ function iniciarJogo() {
     jogo.btnY = rect.top;
     moverBtn();
   }
-
   jogo.fase = 'jogando';
   document.body.classList.add('game-active');
   aplicarNivel();
-
   jogo.tempoInicio = Date.now() - jogo.tempoAcumulado;
   jogo.timerInterval = setInterval(() => {
     const s = Math.floor((Date.now() - jogo.tempoInicio) / 1000);
@@ -284,6 +403,14 @@ document.addEventListener('mousemove', (e) => {
   if (jogo.fase === 'vitoria') return;
   if (nivelAtual().static) return;
 
+  if (document.body.classList.contains('modo-escuro')) {
+    const ov = document.getElementById('escuro-overlay');
+    if (ov) ov.style.background = `radial-gradient(circle 120px at ${e.clientX}px ${e.clientY}px, transparent 100px, rgba(0,0,0,0.99) 135px)`;
+  }
+
+  const n = nivelAtual();
+  if (n.mode === 'boss' || n.mode === 'clones') return;
+
   const bw = btn.offsetWidth, bh = btn.offsetHeight;
   const cx = jogo.btnX + bw / 2;
   const cy = jogo.btnY + bh / 2;
@@ -291,15 +418,11 @@ document.addEventListener('mousemove', (e) => {
   const dy = e.clientY - cy;
   const dist = Math.sqrt(dx * dx + dy * dy);
 
-  const n = nivelAtual();
-  const velBase = n.velPorHp ? n.velPorHp[3 - jogo.bossHp] || n.velPorHp[0] : n;
-  let vel       = Math.min(velBase.vel + Math.floor(jogo.tentativasNivel / 5) * 15, velBase.velMax);
-  let threshold = n.threshold;
+  let vel = Math.min(n.vel + Math.floor(jogo.tentativasNivel / 5) * 15, n.velMax);
 
-  if (dist >= threshold) {
+  if (dist >= n.threshold) {
     btn.classList.remove('assustado', 'muito-assustado');
-    if (!n.shape) btn.textContent = 'Continuar →';
-    else if (n.shape === 'circle') btn.textContent = '●';
+    btn.textContent = 'Continuar →';
     return;
   }
 
@@ -315,45 +438,14 @@ document.addEventListener('mousemove', (e) => {
     fx = -dx / dist; fy = -dy / dist;
   }
 
-  if (jogo.upgrade && Date.now() < jogo.upgradeExpira) {
-    if (jogo.upgrade === 'lento')   vel = Math.max(20, vel * 0.2);
-    if (jogo.upgrade === 'ima')     threshold = 12;
-    if (jogo.upgrade === 'congelar' && nivelAtual().shape !== 'boss') return;
-    if (jogo.upgrade === 'tonto') {
-      const angle = Math.random() * Math.PI * 2;
-      fx = Math.cos(angle); fy = Math.sin(angle);
-    }
-  } else if (jogo.upgrade) {
-    removerUpgrade();
-  }
-
   const obs  = obstaculos();
   const maxX = window.innerWidth  - bw - 4;
   const maxY = window.innerHeight - bh - 4;
 
-  // no nível do chefe o botão faz wrap lateral
-  if (jogo.nivel >= 4) {
-    if (jogo.btnX <= 24 && fx < 0) {
-      btn.style.transition = 'none';
-      jogo.btnX = maxX - 8;
-      moverBtn(); requestAnimationFrame(aplicarNivel); return;
-    }
-    if (jogo.btnX >= maxX - 24 && fx > 0) {
-      btn.style.transition = 'none';
-      jogo.btnX = 8;
-      moverBtn(); requestAnimationFrame(aplicarNivel); return;
-    }
-  }
-
   let nx = Math.max(4, Math.min(maxX, jogo.btnX + fx * vel));
   let ny = Math.max(4, Math.min(maxY, jogo.btnY + fy * vel));
 
-  if (jogo.upgrade === 'ancora' && Date.now() < jogo.upgradeExpira) {
-    nx = Math.max(jogo.upgradeAncorX - 180, Math.min(jogo.upgradeAncorX + 180, nx));
-    ny = Math.max(jogo.upgradeAncorY - 180, Math.min(jogo.upgradeAncorY + 180, ny));
-  }
-
-  if (!bateObstaculo(nx, ny, obs))       { jogo.btnX = nx; jogo.btnY = ny; }
+  if (!bateObstaculo(nx, ny, obs))             { jogo.btnX = nx; jogo.btnY = ny; }
   else if (!bateObstaculo(nx, jogo.btnY, obs)) { jogo.btnX = nx; }
   else if (!bateObstaculo(jogo.btnX, ny, obs)) { jogo.btnY = ny; }
   else {
@@ -366,7 +458,6 @@ document.addEventListener('mousemove', (e) => {
 
 btn.addEventListener('click', (e) => {
   e.stopPropagation();
-
   const n = nivelAtual();
 
   if (n.static && jogo.fase === 'idle') {
@@ -381,10 +472,15 @@ btn.addEventListener('click', (e) => {
       btn.textContent = textoBaseBtn();
       btn.style.opacity = '0';
       btn.style.pointerEvents = 'none';
-      anuncioRound(jogo.nivel + 1, () => {
+      anuncioRound(jogo.nivel, () => {
+        btn.style.transition = 'none';
         teleportar();
-        btn.style.opacity = '';
-        btn.style.pointerEvents = '';
+        iniciarModo();
+        requestAnimationFrame(() => {
+          btn.style.transition = '';
+          btn.style.opacity = '';
+          btn.style.pointerEvents = '';
+        });
       });
     }, 400);
     return;
@@ -392,24 +488,15 @@ btn.addEventListener('click', (e) => {
 
   if (jogo.fase !== 'jogando') return;
 
-  if (n.shape === 'boss') {
-    jogo.bossHp--;
-    atualizarBossHp();
-    btn.classList.add('hit');
-    btn.textContent = '😵';
-    setTimeout(() => {
-      btn.classList.remove('hit');
-      if (jogo.bossHp > 0) btn.textContent = '👹';
-    }, 300);
-    if (jogo.bossHp <= 0) { pararBossEmojis(); setTimeout(encerrar, 500); }
-    return;
-  }
+  // boss: cliques no btn principal não fazem nada
+  if (n.mode === 'boss') return;
 
   btn.classList.remove('assustado', 'muito-assustado');
   btn.classList.add('acertou');
   btn.textContent = '✓';
 
   setTimeout(() => {
+    encerrarModo();
     btn.classList.remove('acertou');
     jogo.nivel++;
     jogo.tentativasNivel = 0;
@@ -418,24 +505,20 @@ btn.addEventListener('click', (e) => {
     btn.style.opacity = '0';
     btn.style.pointerEvents = 'none';
 
-    const retomar = (up) => {
+    anuncioRound(jogo.nivel, () => {
+      btn.style.transition = 'none';
       teleportar();
-      btn.style.opacity = '';
-      btn.style.pointerEvents = '';
-      if (up) aplicarUpgrade(up.tipo, up.dur);
-      if (nivelAtual().shape === 'boss') {
+      iniciarModo();
+      requestAnimationFrame(() => {
+        btn.style.transition = '';
+        btn.style.opacity = '';
+        btn.style.pointerEvents = '';
+      });
+      if (nivelAtual().mode === 'boss') {
         const bossBar = document.getElementById('boss-hpbar');
         if (bossBar) bossBar.classList.add('visivel');
         document.body.classList.add('boss-ativo');
         agendarBossEmoji();
-      }
-    };
-
-    anuncioRound(jogo.nivel + 1, () => {
-      if (jogo.nivel >= 2) {
-        mostrarSelecaoUpgrade((up) => retomar(up));
-      } else {
-        retomar(null);
       }
     });
   }, 400);
@@ -443,6 +526,8 @@ btn.addEventListener('click', (e) => {
 
 document.addEventListener('click', (e) => {
   if (jogo.fase !== 'jogando' || e.target === btn) return;
+  if (e.target.classList.contains('clone-btn')) return;
+  if (e.target.classList.contains('btn-fugaz'))  return;
   jogo.tentativas++;
   jogo.tentativasNivel++;
   hudTent.textContent = jogo.tentativas;
@@ -451,6 +536,8 @@ document.addEventListener('click', (e) => {
 function encerrar() {
   jogo.fase = 'vitoria';
   clearInterval(jogo.timerInterval);
+  encerrarModo();
+  pararBossEmojis();
 
   const bossBar = document.getElementById('boss-hpbar');
   if (bossBar) bossBar.classList.remove('visivel');
@@ -460,43 +547,38 @@ function encerrar() {
   const s = Math.floor((Date.now() - jogo.tempoInicio) / 1000);
   resTempo.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   resTent.textContent  = jogo.tentativas;
-
   telaVit.classList.add('ativa');
   confetti();
 }
 
 btnRestart.addEventListener('click', () => {
-  jogo.fase           = 'idle';
-  jogo.nivel          = 0;
-  jogo.tentativas     = 0;
-  jogo.tentativasNivel = 0;
-  jogo.tempoInicio    = null;
-  jogo.tempoAcumulado = 0;
-  jogo.preso          = 0;
-  jogo.upgrade        = null;
-  jogo.upgradeExpira  = 0;
-  jogo.upgradesUsados = [];
-  jogo.bossHp         = 3;
-
+  encerrarModo();
   pararBossEmojis();
+  jogo.fase            = 'idle';
+  jogo.nivel           = 0;
+  jogo.tentativas      = 0;
+  jogo.tentativasNivel = 0;
+  jogo.tempoInicio     = null;
+  jogo.tempoAcumulado  = 0;
+  jogo.preso           = 0;
+  jogo.bossHp          = 10;
   clearInterval(jogo.timerInterval);
   document.body.classList.remove('boss-ativo');
 
   const bossBar = document.getElementById('boss-hpbar');
   if (bossBar) bossBar.classList.remove('visivel');
-  esconderBannerUpgrade();
 
   telaVit.classList.remove('ativa');
   document.body.classList.remove('game-active');
   document.querySelectorAll('.confetti-piece').forEach(el => el.remove());
 
   hudTimer.textContent = '00:00';
-  hudNivel.textContent = '1/5';
+  hudNivel.textContent = '0/5';
   hudNivel.style.color = '';
   hudTent.textContent  = '0';
 
   btn.textContent = 'Entrar na conta';
-  btn.classList.remove('assustado', 'muito-assustado', 'acertou', 'boss');
+  btn.classList.remove('assustado', 'muito-assustado', 'acertou', 'boss', 'vai-teleportar');
   btn.classList.add('estatico');
   btn.style.removeProperty('transition');
   btn.style.removeProperty('width');
@@ -509,7 +591,7 @@ btnRestart.addEventListener('click', () => {
 function confetti() {
   const cores = ['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#db2777','#0891b2'];
   for (let i = 0; i < 90; i++) {
-    const el   = document.createElement('div');
+    const el = document.createElement('div');
     el.className = 'confetti-piece';
     const size = 6 + Math.random() * 9;
     el.style.cssText = `
@@ -527,15 +609,14 @@ function confetti() {
 
 function salvarEstado() {
   sessionStorage.setItem('jogoEstado', JSON.stringify({
-    nivel:          jogo.nivel,
-    tentativas:     jogo.tentativas,
+    nivel:           jogo.nivel,
+    tentativas:      jogo.tentativas,
     tentativasNivel: jogo.tentativasNivel,
-    tempoMs:        jogo.tempoInicio ? Date.now() - jogo.tempoInicio : jogo.tempoAcumulado,
-    fase:           jogo.fase,
-    btnX:           jogo.btnX,
-    btnY:           jogo.btnY,
-    upgradesUsados: jogo.upgradesUsados,
-    bossHp:         jogo.bossHp,
+    tempoMs:         jogo.tempoInicio ? Date.now() - jogo.tempoInicio : jogo.tempoAcumulado,
+    fase:            jogo.fase,
+    btnX:            jogo.btnX,
+    btnY:            jogo.btnY,
+    bossHp:          jogo.bossHp,
   }));
 }
 
@@ -551,8 +632,7 @@ function restaurarEstado() {
   jogo.tempoAcumulado  = estado.tempoMs;
   jogo.btnX            = estado.btnX;
   jogo.btnY            = estado.btnY;
-  jogo.upgradesUsados  = estado.upgradesUsados || [];
-  jogo.bossHp          = estado.bossHp != null ? estado.bossHp : 3;
+  jogo.bossHp          = estado.bossHp != null ? estado.bossHp : 10;
 
   hudTent.textContent = jogo.tentativas;
   aplicarNivel();
@@ -561,87 +641,16 @@ function restaurarEstado() {
   if (estado.fase === 'jogando') {
     btn.classList.remove('estatico');
     iniciarJogo();
+    iniciarModo();
   }
 
-  if (nivelAtual().shape === 'boss') {
+  if (nivelAtual().mode === 'boss') {
     const bossBar = document.getElementById('boss-hpbar');
     if (bossBar) bossBar.classList.add('visivel');
     document.body.classList.add('boss-ativo');
     atualizarBossHp();
     agendarBossEmoji();
   }
-}
-
-function aplicarUpgrade(tipo, duracaoMs) {
-  jogo.upgrade       = tipo;
-  jogo.upgradeExpira = Date.now() + duracaoMs;
-  if (!jogo.upgradesUsados.includes(tipo)) jogo.upgradesUsados.push(tipo);
-
-  if (tipo === 'gigante') { btn.style.padding = '28px 70px'; btn.style.fontSize = '1.4rem'; }
-  if (tipo === 'ancora')  { jogo.upgradeAncorX = jogo.btnX; jogo.upgradeAncorY = jogo.btnY; }
-
-  mostrarBannerUpgrade(tipo, duracaoMs);
-}
-
-function removerUpgrade() {
-  if (jogo.upgrade === 'gigante') aplicarNivel();
-  jogo.upgrade       = null;
-  jogo.upgradeExpira = 0;
-  esconderBannerUpgrade();
-}
-
-let bannerInterval = null;
-
-function mostrarBannerUpgrade(tipo, duracaoMs) {
-  const banner = document.getElementById('upgrade-banner');
-  if (!banner) return;
-
-  const nomes = {
-    lento: '🐌 Câmera Lenta', ima: '🧲 Ímã', congelar: '❄️ Congelar',
-    gigante: '🔍 Botão Grande', ancora: '📌 Âncora', tonto: '🌀 Desorientado',
-  };
-  banner.querySelector('.upgrade-banner-nome').textContent = nomes[tipo] || tipo;
-  banner.classList.add('visivel');
-
-  const fill = banner.querySelector('.upgrade-barra-fill');
-  clearInterval(bannerInterval);
-  bannerInterval = setInterval(() => {
-    const restante = jogo.upgradeExpira - Date.now();
-    if (restante <= 0) { clearInterval(bannerInterval); banner.classList.remove('visivel'); return; }
-    fill.style.width = (restante / duracaoMs * 100) + '%';
-  }, 200);
-}
-
-function mostrarSelecaoUpgrade(callback) {
-  const dois    = [...upgradePool].sort(() => Math.random() - 0.5).slice(0, 2);
-  const overlay = document.getElementById('upgrade-select-overlay');
-  const grid    = document.getElementById('upgrade-select-grid');
-
-  grid.innerHTML = '';
-  dois.forEach(up => {
-    const card = document.createElement('div');
-    card.className = 'usp-card';
-    card.innerHTML = `
-      <div class="usp-icon">${up.icon}</div>
-      <div class="usp-nome">${up.nome}</div>
-      <div class="usp-desc">${up.desc}</div>
-      <div class="usp-dur">${up.dur / 1000}s</div>
-    `;
-    card.addEventListener('click', () => {
-      card.classList.add('selecionado');
-      overlay.classList.remove('visivel');
-      setTimeout(() => callback(up), 350);
-    }, { once: true });
-    grid.appendChild(card);
-  });
-
-  overlay.classList.add('visivel');
-}
-
-function esconderBannerUpgrade() {
-  clearInterval(bannerInterval);
-  const banner = document.getElementById('upgrade-banner');
-  if (banner) banner.classList.remove('visivel');
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -664,14 +673,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   const statEl = document.getElementById('stat-usuarios');
-  if (statEl) {
-    statEl.textContent = Math.floor(8000 + Math.random() * 22001).toLocaleString('pt-BR');
-  }
+  if (statEl) statEl.textContent = Math.floor(8000 + Math.random() * 22001).toLocaleString('pt-BR');
 
   document.querySelectorAll('.nav-links a').forEach(link => {
     if (link.getAttribute('href') === 'index.html') link.classList.add('ativo');
   });
-
   document.querySelectorAll('.nav-links a').forEach(link => {
     const href = link.getAttribute('href');
     if (!href || href === 'index.html' || href === '#') return;
