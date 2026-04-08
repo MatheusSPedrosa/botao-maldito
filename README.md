@@ -41,21 +41,6 @@ jogo-botao/
 | 4 | Bolinha | Botão vira uma bolinha pequena, muito mais rápido          |
 | 5 | Chefe   | Botão vermelho com emojis aleatórios, precisa de 3 cliques para ser derrotado. Faz wrap lateral na tela. |
 
----
-
-## Sistema de upgrades
-
-Ao completar os níveis 2, 3 e 4, o jogador recebe uma escolha entre **2 upgrades aleatórios** antes do próximo round começar.
-Os upgrades são temporários e ficam ativos durante o round seguinte.
-
-| Upgrade         | Efeito                                                    | Duração |
-|-----------------|-----------------------------------------------------------|---------|
-| 🐌 Câmera Lenta  | Reduz a velocidade do botão em 80%                             | 4s |
-| ❄️ Congelar      | Paralisa o botão completamente (inativo no nível do chefe)     | 3s |
-| 🔍 Botão Gigante | Aumenta o tamanho do botão                                     | 6s |
-| 🧲 Campo Magnético | O botão só começa a fugir quando o cursor estiver muito perto| 5s |
-| 📌 Âncora        | Confina o botão em um raio de 180px a partir da posição atual  | 5s |
-| 🌀 Desorientado  | Botão foge em direção aleatória em vez de fugir do cursor      | 3s |
 
 ---
 
@@ -77,18 +62,30 @@ Página de perfil do usuário. A conta está suspensa por medida de segurança p
 
 ## Funcionalidades técnicas
 
-- **Estado persistente via `sessionStorage`** — o progresso do jogo é salvo antes de navegar para outras páginas e restaurado ao voltar
+- **Salvamento via `sessionStorage`** — o progresso do jogo é salvo antes de navegar para outras páginas e restaurado ao voltar
 - **Botão estático no navbar** — antes do jogo iniciar, o botão "Entrar na conta" se comporta como um link normal na navbar; ao ser clicado, captura sua posição com `getBoundingClientRect()` e passa a ser `position: fixed`
-- **Detecção de obstáculos** — o botão desvia automaticamente do header, do HUD e dos cards de navegação
 - **Anúncio estilo Mortal Kombat** — entre cada round aparece um overlay com "ROUND [número] — FIGHT!"
 - **Botão 👀 (espia)** — presente nas páginas secundárias; muda para 😂 e foge para um canto diferente quando o cursor se aproxima
 - **Chefe com HP e emojis** — o nível final tem barra de vida, 3 corações e troca de emoji aleatória durante a luta
-- **Wrap lateral** — no nível do chefe, o botão atravessa as bordas laterais da tela
-- **Confetti** — ao vencer o jogo, confetes são gerados dinamicamente via JS
+- **Confete** — ao vencer o jogo, confetes são gerados dinamicamente via JS
 
 ---
 
-## Tecnologias
+## Sistema de upgrades (Em breve)
+
+Ao completar os níveis 2, 3 e 4, o jogador recebe uma escolha entre **2 upgrades aleatórios** antes do próximo round começar.
+Os upgrades são temporários e ficam ativos durante o round seguinte.
+
+| Upgrade         | Efeito                                                    | Duração |
+|-----------------|-----------------------------------------------------------|---------|
+| 🐌 Câmera Lenta  | Reduz a velocidade do botão em 80%                             | 4s |
+| ❄️ Congelar      | Paralisa o botão completamente (inativo no nível do chefe)     | 3s |
+| 🔍 Botão Gigante | Aumenta o tamanho do botão                                     | 6s |
+| 🧲 Campo Magnético | O botão só começa a fugir quando o cursor estiver muito perto| 5s |
+| 📌 Âncora        | Confina o botão em um raio de 180px a partir da posição atual  | 5s |
+| 🌀 Desorientado  | Botão foge em direção aleatória em vez de fugir do cursor      | 3s |
+
+---
 
 - HTML5
 - CSS3 (variáveis, animações, grid, flexbox)
